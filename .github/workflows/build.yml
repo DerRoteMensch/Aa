@@ -1,0 +1,16 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p Payload/NyaApp.app
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 -fobjc-arc -framework UIKit -framework WebKit main.m -o Payload/NyaApp.app/NyaApp
+          cp Info.plist Payload/NyaApp.app/
+          zip -r NyaApp-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NyaApp-unsigned
+          path: NyaApp-unsigned.ipa
